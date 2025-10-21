@@ -1,15 +1,13 @@
 import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
+import { config } from './config';
 import taskRoutes from './routes/task.routes';
-
-dotenv.config();
 
 const app: Application = express();
 
 // Middleware
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || '*',
+  origin: config.cors.origin,
   credentials: true
 }));
 app.use(express.json());

@@ -1,17 +1,17 @@
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/task-manager';
+import { config } from './env.config';
 
 export const connectDatabase = async (): Promise<void> => {
   try {
-    await mongoose.connect(MONGODB_URI);
+    await mongoose.connect(config.mongodb.uri, {
+      dbName: config.mongodb.dbName
+    });
     console.log('✅ MongoDB connected successfully');
     console.log(`📍 Database: ${mongoose.connection.name}`);
+    console.log(`🌍 Environment: ${config.nodeEnv}\n`);
   } catch (error) {
     console.error('❌ MongoDB connection error:', error);
+    console.error('💡 Check your MONGODB_URI in .env file');
     process.exit(1);
   }
 };

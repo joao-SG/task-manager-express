@@ -8,6 +8,7 @@ A RESTful API for managing tasks built with Express.js, MongoDB, Mongoose, and T
 - ✅ **MongoDB Integration**: Persistent storage with Mongoose ODM
 - ✅ **TypeScript**: Full type safety
 - ✅ **Clean Architecture**: Controller-Service-Repository pattern
+- ✅ **Environment Configuration**: Centralized config with validation using dotenv
 - ✅ **Validation**: Input validation and error handling
 - ✅ **Pagination**: Support for limit and offset
 - ✅ **Filtering**: Filter by status and priority
@@ -46,13 +47,32 @@ interface Task {
    ```
 
 3. **Set up environment variables:**
-   Create a `.env` file:
+   Copy the example environment file and update with your credentials:
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Then edit `.env` and update the values:
    ```env
    PORT=3000
    NODE_ENV=development
+   
+   # For local MongoDB:
    MONGODB_URI=mongodb://localhost:27017/task-manager
+   
+   # Or for MongoDB Atlas:
+   MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/
+   
+   MONGODB_DB_NAME=task-manager
    CORS_ORIGIN=http://localhost:3000
    ```
+   
+   **Environment Variables:**
+   - `PORT`: Server port (default: 3000)
+   - `NODE_ENV`: Environment (development, production, test)
+   - `MONGODB_URI`: MongoDB connection string (required)
+   - `MONGODB_DB_NAME`: Database name (optional, default: task-manager)
+   - `CORS_ORIGIN`: Allowed CORS origin (default: *)
 
 4. **Start MongoDB:**
    ```bash
@@ -177,13 +197,46 @@ Delete a task.
 curl -X DELETE http://localhost:3000/api/tasks/507f1f77bcf86cd799439011
 ```
 
+## ⚙️ Configuration
+
+This project uses a centralized configuration system with environment variable validation.
+
+### Configuration Files
+
+- **`.env`**: Your local environment variables (never commit this!)
+- **`.env.example`**: Template with all required variables
+- **`src/config/env.config.ts`**: Centralized configuration with validation
+- **`src/config/database.ts`**: MongoDB connection setup
+- **`src/config/index.ts`**: Configuration exports
+
+### Configuration Features
+
+- ✅ **Automatic validation** of required environment variables
+- ✅ **Type-safe configuration** with TypeScript
+- ✅ **Centralized access** to config values
+- ✅ **Environment-specific** settings
+- ✅ **Helpful error messages** for missing or invalid config
+
+### Configuration Usage
+
+```typescript
+import { config } from './config';
+
+// Access configuration values
+const port = config.port;
+const dbUri = config.mongodb.uri;
+const environment = config.nodeEnv;
+```
+
 ## 🏗️ Project Structure
 
 ```
 task-manager-express/
 ├── src/
 │   ├── config/
-│   │   └── database.ts          # MongoDB connection configuration
+│   │   ├── env.config.ts        # Environment configuration & validation
+│   │   ├── database.ts          # MongoDB connection configuration
+│   │   └── index.ts             # Config exports
 │   ├── controllers/
 │   │   └── task.controller.ts   # HTTP request handlers
 │   ├── models/
